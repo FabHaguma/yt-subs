@@ -26,7 +26,7 @@ class ResponseCache {
 
   /**
    * Generate cache key from parameters
-   * @param {string} category - Type of request (summarize, search, extract, chat)
+   * @param {string} category - Type of request (search, extract, video, captions)
    * @param {string} text - Input text
    * @param {string} mode - Mode/preset identifier
    * @param {string} [extra] - Additional identifier (e.g., query for search)
@@ -63,9 +63,10 @@ class ResponseCache {
   /**
    * Store response in cache
    * @param {string} key - Cache key
-   * @param {string} data - Response data to cache
+   * @param {*} data - Response data to cache
+   * @param {number} [ttl] - Time to live in ms, if not the default
    */
-  set(key, data) {
+  set(key, data, ttl = this.ttl) {
     // If cache is full, remove least recently used entry
     if (this.cache.size >= this.maxSize) {
       this.evictLRU();
@@ -75,7 +76,7 @@ class ResponseCache {
       data,
       createdAt: Date.now(),
       lastAccessed: Date.now(),
-      expiresAt: Date.now() + this.ttl,
+      expiresAt: Date.now() + ttl,
       accessCount: 0
     });
   }

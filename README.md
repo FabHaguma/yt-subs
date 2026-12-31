@@ -1,20 +1,21 @@
 # yt-subs
 
-A simple web app that downloads YouTube video subtitles, summarizes them using AI, and allows for semantic search.
+A simple web app that downloads YouTube video subtitles, lets you explore what is said and when, and answers questions about the video.
 
 ## Features
 
 *   **Download Subtitles**: Fetch subtitles in TXT, JSON, or VTT formats.
-*   **AI Summarization**: Generate concise summaries of videos using Google Gemini.
+*   **Explore**: Find every moment a word or phrase is said, see the talking pace over time, and click to play the video from there. Runs in the browser, without AI.
+*   **Bring your own transcript**: Paste a transcript or open an SRT/VTT file when YouTube blocks the server.
 *   **AI Search**: Ask questions about the video content and get answers based on the transcript.
-*   **Metadata**: View video thumbnail, view count, duration, and upload date.
+*   **Metadata**: View video thumbnail, view count, and duration.
 
 ## Tech Stack
 
 *   **Frontend**: React, Vite, CSS Modules
 *   **Backend**: Node.js, Express
 *   **AI**: Google Gemini (via `@google/generative-ai`)
-*   **Core Tool**: `yt-dlp` (wrapped by `youtube-dl-exec`)
+*   **Captions**: Requested directly from YouTube (`server/src/services/youtube.js`)
 *   **Containerization**: Docker
 
 ## Prerequisites
@@ -48,29 +49,8 @@ A simple web app that downloads YouTube video subtitles, summarizes them using A
 
 ## Manual Installation (Ubuntu VPS)
 
-If you prefer to run it without Docker or need to install `yt-dlp` manually on your Ubuntu VPS:
+If you prefer to run it without Docker:
 
-### 1. Install yt-dlp
-`yt-dlp` is the engine used to fetch subtitles. It requires Python.
-
-```bash
-# Update package list
-sudo apt update
-
-# Install Python and ffmpeg
-sudo apt install -y python3 python3-pip ffmpeg
-
-# Install yt-dlp binary
-sudo curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /usr/local/bin/yt-dlp
-
-# Make it executable
-sudo chmod a+rx /usr/local/bin/yt-dlp
-
-# Verify installation
-yt-dlp --version
-```
-
-### 2. Run the App
 ```bash
 # Install dependencies
 cd server && npm install

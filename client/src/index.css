@@ -19,6 +19,8 @@
   --info-surface: #eff6ff;
   --info-border: #bfdbfe;
   --info-text: #1d4ed8;
+  --chart-match: #ff0000;
+  --chart-pace: #257de0;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -43,6 +45,8 @@
   --info-surface: #0f1a30;
   --info-border: #1f3a65;
   --info-text: #9cc4ff;
+  --chart-match: #ef4444;
+  --chart-pace: #338ced;
 }
 
 * {

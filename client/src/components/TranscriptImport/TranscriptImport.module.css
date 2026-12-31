@@ -1,0 +1,103 @@
+.card {
+  background: var(--surface-color);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-soft);
+  padding: 1.5rem;
+  height: fit-content;
+}
+
+.title {
+  font-size: 1.25rem;
+}
+
+.reason {
+  margin: 0.5rem 0;
+  color: var(--muted-text);
+}
+
+.steps {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.tip {
+  margin: 0 0 1.25rem;
+}
+
+.label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.textarea {
+  display: block;
+  width: 100%;
+  min-height: 10rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--border-color);
+  border-radius: 0.5rem;
+  background: var(--surface-color);
+  color: var(--text-color);
+  font: inherit;
+  resize: vertical;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.error {
+  margin: 0.5rem 0 0;
+  color: var(--accent);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.submit {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.submit:disabled {
+  background-color: var(--surface-subtle);
+  border-color: var(--border-color);
+  color: var(--muted-text);
+  cursor: not-allowed;
+}
+
+.file {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6em 1.2em;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: var(--surface-subtle);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.file:hover {
+  border-color: var(--border-strong);
+}
+
+.file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file:focus-within {
+  outline: 2px solid var(--accent);
+}

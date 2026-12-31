@@ -17,8 +17,6 @@
     "axios": "^1.7.9",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
-    "express": "^5.2.1",
-    "youtube-transcript": "^1.2.1",
-    "youtubei.js": "^10.5.0"
+    "express": "^5.2.1"
   }
 }

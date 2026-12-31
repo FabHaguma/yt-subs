@@ -72,14 +72,6 @@ export const getPresets = async () => {
 };
 
 /**
- * Summarize text using AI
- */
-export const summarizeText = async (text, mode = 'standard', options = {}) => {
-  const response = await axios.post(`${API_BASE}/summarize`, { text, mode, options });
-  return response.data;
-};
-
-/**
  * Search content using AI
  */
 export const searchContent = async (text, query, mode = 'direct', options = {}) => {

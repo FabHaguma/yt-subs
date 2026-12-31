@@ -1,17 +1,19 @@
 services:
-  frontend:
+  frontend_ytsubs:
+    image: frontend_ytsubs
     build:
       context: ./client
       dockerfile: Dockerfile
     container_name: ytsubs-frontend
     restart: unless-stopped
     depends_on:
-      - backend
+      - backend_ytsubs
     networks:
       - caddy_network
       - internal
 
-  backend:
+  backend_ytsubs:
+    image: backend_ytsubs
     build:
       context: ./server
       dockerfile: Dockerfile

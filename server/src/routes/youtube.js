@@ -27,7 +27,7 @@ router.post('/metadata', async (req, res) => {
     res.json(metadata);
   } catch (error) {
     console.error('Error fetching metadata:', error);
-    res.status(500).json({ 
+    res.status(error.statusCode ?? 500).json({
       error: 'Failed to fetch video metadata',
       message: error.message 
     });
@@ -50,7 +50,7 @@ router.post('/languages', async (req, res) => {
     res.json(languages);
   } catch (error) {
     console.error('Error fetching languages:', error);
-    res.status(500).json({ 
+    res.status(error.statusCode ?? 500).json({
       error: 'Failed to fetch available languages',
       message: error.message 
     });
@@ -62,7 +62,7 @@ router.post('/languages', async (req, res) => {
  * Fetch subtitles from YouTube video with language and format options
  */
 router.post('/subtitles', async (req, res) => {
-  const { url, language_code = 'en', format = 'json', prefer_generated = false } = req.body;
+  const { url, language_code, format = 'json', prefer_generated = false } = req.body;
   
   if (!url) {
     return res.status(400).json({ error: 'URL is required' });
@@ -87,8 +87,9 @@ router.post('/subtitles', async (req, res) => {
     });
   } catch (error) {
     console.error('Error fetching subtitles:', error);
-    res.status(500).json({ 
+    res.status(error.statusCode ?? 500).json({
       error: 'Failed to fetch subtitles',
+      code: error.code,
       message: error.message 
     });
   }
@@ -99,7 +100,7 @@ router.post('/subtitles', async (req, res) => {
  * Download subtitles in specified format (matching Python app)
  */
 router.post('/download', async (req, res) => {
-  const { url, language_code = 'en', format = 'srt', prefer_generated = false } = req.body;
+  const { url, language_code, format = 'srt', prefer_generated = false } = req.body;
   
   if (!url) {
     return res.status(400).json({ error: 'URL is required' });
@@ -126,7 +127,7 @@ router.post('/download', async (req, res) => {
     res.send(result.content);
   } catch (error) {
     console.error('Error downloading subtitles:', error);
-    res.status(500).json({ 
+    res.status(error.statusCode ?? 500).json({
       error: 'Failed to download subtitles',
       message: error.message 
     });
@@ -138,7 +139,7 @@ router.post('/download', async (req, res) => {
  * Download subtitles via GET request (browser-friendly, matching Python app)
  */
 router.get('/download', async (req, res) => {
-  const { url, language_code = 'en', format = 'srt', prefer_generated = 'false' } = req.query;
+  const { url, language_code, format = 'srt', prefer_generated = 'false' } = req.query;
   
   if (!url) {
     return res.status(400).json({ error: 'URL is required' });
@@ -163,7 +164,7 @@ router.get('/download', async (req, res) => {
     res.send(result.content);
   } catch (error) {
     console.error('Error downloading subtitles:', error);
-    res.status(500).json({ 
+    res.status(error.statusCode ?? 500).json({
       error: 'Failed to download subtitles',
       message: error.message 
     });

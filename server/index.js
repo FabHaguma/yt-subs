@@ -144,25 +144,6 @@ app.post('/api/subtitles', async (req, res) => {
   }
 });
 
-app.post('/api/summarize', async (req, res) => {
-  const { text } = req.body;
-  if (!text) return res.status(400).json({ error: 'Text is required' });
-
-  try {
-    const model = genAI.getGenerativeModel({ model: "gemini-pro"});
-    const prompt = `Summarize the following YouTube video transcript in a concise manner, highlighting key points:\n\n${text.substring(0, 30000)}`; // Limit char count for token limits
-    
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const summary = response.text();
-    
-    res.json({ summary });
-  } catch (error) {
-    console.error('Error summarizing:', error);
-    res.status(500).json({ error: 'Failed to generate summary' });
-  }
-});
-
 app.post('/api/search', async (req, res) => {
     const { text, query } = req.body;
     if (!text || !query) return res.status(400).json({ error: 'Text and query are required' });

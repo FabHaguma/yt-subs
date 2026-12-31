@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatTime } from '../../utils/subtitles';
 import styles from './SubtitlesTab.module.css';
 
 function SubtitlesTab({ subtitles }) {
@@ -6,7 +7,7 @@ function SubtitlesTab({ subtitles }) {
 
   const formatSubtitlesText = (subs) => {
     return subs
-      .map((sub) => `${sub.start} --> ${sub.end}\n${sub.text}`)
+      .map((sub) => `${formatTime(sub.start)} --> ${formatTime(sub.end)}\n${sub.text}`)
       .join('\n\n');
   };
 
@@ -36,7 +37,7 @@ function SubtitlesTab({ subtitles }) {
       <div className={styles.subtitleContainer}>
         {visibleSubtitles.map((sub, index) => (
           <div key={index} className={styles.subtitleLine}>
-            <span className={styles.timestamp}>{sub.start}</span>
+            <span className={styles.timestamp}>{formatTime(sub.start)}</span>
             <span className={styles.text}>{sub.text}</span>
           </div>
         ))}

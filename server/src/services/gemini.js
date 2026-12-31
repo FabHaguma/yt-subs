@@ -6,17 +6,6 @@
 const ai = require('../ai');
 
 /**
- * Generate a summary of the video transcript
- * @param {string} text - Video transcript text
- * @returns {Promise<string>} Generated summary
- * @deprecated Use ai.summarize() instead
- */
-const summarize = async (text) => {
-  // Use standard mode by default for backward compatibility
-  return ai.summarize(text, 'standard');
-};
-
-/**
  * Answer a question based on the video transcript
  * @param {string} text - Video transcript text
  * @param {string} query - User's question
@@ -29,7 +18,6 @@ const search = async (text, query) => {
 };
 
 module.exports = {
-  summarize,
   search,
 };
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { FileText, Sparkles, Bot, Copy, Download } from 'lucide-react';
+import { FileText, AudioLines, Bot, Copy, Download } from 'lucide-react';
 import SubtitlesTab from '../SubtitlesTab';
-import SummaryTab from '../SummaryTab';
+import ExploreTab from '../ExploreTab';
 import ChatTab from '../ChatTab';
 import styles from './ContentPanel.module.css';
 
@@ -9,10 +9,9 @@ function ContentPanel({
   activeTab,
   setActiveTab,
   subtitles,
-  summary,
-  summaryLoading,
-  summaryMode,
-  onSummaryModeChange,
+  videoDuration,
+  currentTime,
+  onSeek,
   chatQuery,
   setChatQuery,
   chatResponse,
@@ -20,7 +19,6 @@ function ContentPanel({
   chatMode,
   onChatModeChange,
   presets,
-  onSummarize,
   onChat,
   onCopy,
   onDownload,
@@ -54,13 +52,10 @@ function ContentPanel({
             <FileText size={18} className={styles.tabIcon} /> Subtitles
           </button>
           <button
-            className={`${styles.tab} ${activeTab === 'summary' ? styles.activeTab : ''}`}
-            onClick={() => {
-              setActiveTab('summary');
-              onSummarize();
-            }}
+            className={`${styles.tab} ${activeTab === 'explore' ? styles.activeTab : ''}`}
+            onClick={() => setActiveTab('explore')}
           >
-            <Sparkles size={18} className={styles.tabIcon} /> AI Summary
+            <AudioLines size={18} className={styles.tabIcon} /> Explore
           </button>
           <button
             className={`${styles.tab} ${activeTab === 'chat' ? styles.activeTab : ''}`}
@@ -123,14 +118,12 @@ function ContentPanel({
         <SubtitlesTab subtitles={subtitles} />
       )}
 
-      {activeTab === 'summary' && (
-        <SummaryTab 
-          summary={summary} 
-          loading={summaryLoading}
-          mode={summaryMode}
-          onModeChange={onSummaryModeChange}
-          availableModes={presets.summary}
-          onGenerate={() => onSummarize(true)}
+      {activeTab === 'explore' && (
+        <ExploreTab
+          subtitles={subtitles}
+          videoDuration={videoDuration}
+          currentTime={currentTime}
+          onSeek={onSeek}
         />
       )}
 

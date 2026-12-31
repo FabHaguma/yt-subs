@@ -54,18 +54,6 @@ const generateContent = async (systemPrompt, userPrompt, options = {}) => {
 };
 
 /**
- * Summarize video transcript
- * @param {string} text - Video transcript
- * @param {string} mode - Summary mode/preset (default: 'standard')
- * @param {Object} options - Additional options
- * @returns {Promise<string>} Summary
- */
-const summarize = async (text, mode = 'standard', options = {}) => {
-  const { systemPrompt, userPrompt } = promptBuilder.buildSummaryPrompt(text, mode, options);
-  return generateContent(systemPrompt, userPrompt, options);
-};
-
-/**
  * Answer a question about the video
  * @param {string} text - Video transcript
  * @param {string} query - User's question
@@ -112,7 +100,6 @@ const getPresets = () => {
 };
 
 module.exports = {
-  summarize,
   search,
   extract,
   chat,

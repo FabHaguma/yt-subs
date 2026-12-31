@@ -2,7 +2,6 @@
  * Prompt Builder - Constructs AI prompts from presets and context
  */
 
-const summaryPresets = require('./presets/summary.presets');
 const searchPresets = require('./presets/search.presets');
 const extractPresets = require('./presets/extract.presets');
 const chatPresets = require('./presets/chat.presets');
@@ -28,34 +27,6 @@ const truncateText = (text, maxChars = MAX_CHARS) => {
   }
   
   return truncated + '\n\n[Transcript truncated due to length]';
-};
-
-/**
- * Build a prompt for summarization
- * @param {string} text - The transcript text
- * @param {string} presetId - The preset to use (default: 'standard')
- * @param {Object} options - Additional options
- * @returns {Object} { systemPrompt, userPrompt }
- */
-const buildSummaryPrompt = (text, presetId = 'standard', options = {}) => {
-  const preset = summaryPresets[presetId] || summaryPresets.standard;
-  const truncatedText = truncateText(text, options.maxChars || MAX_CHARS);
-  
-  let systemPrompt = preset.system;
-  
-  let userPrompt = `${preset.instruction}\n\n`;
-  
-  if (preset.outputFormat) {
-    userPrompt += `Output format: ${preset.outputFormat}\n\n`;
-  }
-  
-  userPrompt += `Video Transcript:\n${truncatedText}`;
-  
-  if (options.additionalContext) {
-    userPrompt += `\n\nAdditional Context: ${options.additionalContext}`;
-  }
-  
-  return { systemPrompt, userPrompt };
 };
 
 /**
@@ -150,11 +121,6 @@ const buildChatPrompt = (text, message, presetId = 'default', options = {}) => {
  */
 const getAvailablePresets = () => {
   return {
-    summary: Object.values(summaryPresets).map(p => ({
-      id: p.id,
-      label: p.label,
-      description: p.description
-    })),
     search: Object.values(searchPresets).map(p => ({
       id: p.id,
       label: p.label,
@@ -174,7 +140,6 @@ const getAvailablePresets = () => {
 };
 
 module.exports = {
-  buildSummaryPrompt,
   buildSearchPrompt,
   buildExtractPrompt,
   buildChatPrompt,

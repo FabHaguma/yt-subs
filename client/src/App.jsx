@@ -1,38 +1,30 @@
-import { useEffect, useState } from 'react';
-import { Header, Footer, SearchBar, VideoCard, ContentPanel, ErrorModal } from './components';
-import { fetchMetadata, fetchSubtitles, summarizeText, searchContent, getPresets } from './services/api';
-import { formatSubtitlesForCopy, downloadSubtitles, copyToClipboard, getFullText } from './utils/subtitles';
+import { useCallback, useEffect, useState } from 'react';
+import { Header, Footer, SearchBar, VideoCard, ContentPanel, ErrorModal, TranscriptImport } from './components';
+import { fetchMetadata, fetchSubtitles, searchContent, getPresets } from './services/api';
+import { formatSubtitlesForCopy, downloadSubtitles, copyToClipboard, getFullText, parseTranscript, toCues } from './utils/subtitles';
+import { useTheme } from './hooks/useTheme';
 import styles from './App.module.css';
 
-function App() {
-  const getInitialTheme = () => {
-    if (typeof window === 'undefined') return 'light';
-    const stored = localStorage.getItem('theme');
-    if (stored === 'light' || stored === 'dark') return stored;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  };
+const getErrorMessage = (error) => (
+  error.response?.data?.message || error.response?.data?.error || error.message
+);
 
+function App() {
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [metadata, setMetadata] = useState(null);
   const [subtitles, setSubtitles] = useState([]);
-  const [rawSubtitles, setRawSubtitles] = useState('');
+  const [subtitleError, setSubtitleError] = useState('');
+  const [seek, setSeek] = useState(null); // { time }, a new object for every jump
+  const [currentTime, setCurrentTime] = useState(null);
   const [activeTab, setActiveTab] = useState('subtitles');
-  const [summary, setSummary] = useState('');
-  const [summaryLoading, setSummaryLoading] = useState(false);
-  const [summaryMode, setSummaryMode] = useState('standard');
   const [chatQuery, setChatQuery] = useState('');
   const [chatResponse, setChatResponse] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
   const [chatMode, setChatMode] = useState('direct');
-  const [presets, setPresets] = useState({ summary: [], search: [], extract: [], chat: [] });
+  const [presets, setPresets] = useState({ search: [], extract: [], chat: [] });
   const [dialog, setDialog] = useState({ message: '', tone: 'error' });
-  const [theme, setTheme] = useState(() => getInitialTheme());
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('theme', theme);
-  }, [theme]);
+  const [theme, toggleTheme] = useTheme();
 
   useEffect(() => {
     // Fetch available AI presets
@@ -47,66 +39,60 @@ function App() {
     loadPresets();
   }, []);
 
-  const handleFetchVideo = async (e) => {
-    e.preventDefault();
-    if (!url) return;
-
+  /**
+   * Show a video. Pass cues when the transcript is already known, to skip asking the server for it.
+   */
+  const loadVideo = useCallback(async (video, cues = null) => {
     setLoading(true);
     setMetadata(null);
     setSubtitles([]);
-    setSummary('');
+    setSubtitleError('');
+    setSeek(null);
+    setCurrentTime(null);
     setChatResponse('');
 
     try {
-      // Fetch metadata
-      const metaData = await fetchMetadata(url);
-      setMetadata(metaData);
-
-      // Fetch subtitles in JSON format
-      const subData = await fetchSubtitles(url, 'json');
-      
-      // console.log('Subtitle data received:', subData); // Debug log
-      
-      // The backend returns the whole result object when format is 'json'
-      let transcriptData = subData;
-      
-      // If it has a content property, parse it
-      if (subData.content) {
-        transcriptData = typeof subData.content === 'string' 
-          ? JSON.parse(subData.content) 
-          : subData.content;
-      }
-      
-      // Convert to the format expected by the UI
-      // youtube-transcript returns: [{ text, duration, offset }, ...]
-      const formattedSubs = Array.isArray(transcriptData) 
-        ? transcriptData.map(item => ({
-            start: formatTime((item.offset || 0) / 1000),
-            end: formatTime(((item.offset || 0) + (item.duration || 0)) / 1000),
-            text: item.text || ''
-          }))
-        : [];
-      
-      // console.log('Formatted subtitles:', formattedSubs); // Debug log
-      
-      setSubtitles(formattedSubs);
-      setRawSubtitles(JSON.stringify(transcriptData, null, 2));
+      setMetadata(await fetchMetadata(video));
     } catch (error) {
       console.error('Error details:', error);
-      const errorMessage = error.response?.data?.message || error.message || 'Unknown error';
-      setDialog({ message: `Failed to fetch video data: ${errorMessage}\n\nMake sure the video has subtitles available.`, tone: 'error' });
+      setDialog({ message: getErrorMessage(error) || 'Could not load video data.', tone: 'error' });
+      setLoading(false);
+      return;
+    }
+
+    try {
+      setSubtitles(cues ?? toCues((await fetchSubtitles(video, 'json')).content));
+    } catch (error) {
+      console.error('Error details:', error);
+      setSubtitleError(getErrorMessage(error) || 'The captions could not be loaded.');
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  const handleFetchVideo = (e) => {
+    e.preventDefault();
+    if (url) loadVideo(url);
   };
 
-  // Helper function to format time
-  const formatTime = (seconds) => {
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-  };
+  useEffect(() => {
+    // The browser extension leaves a transcript here (see extension/background.js)
+    const receiveTranscript = () => {
+      const transcript = window.ytsubsTranscript;
+      if (!transcript) return;
+      delete window.ytsubsTranscript;
+
+      const cues = parseTranscript(transcript.text);
+      setUrl(`https://www.youtube.com/watch?v=${transcript.videoId}`);
+      setActiveTab('explore');
+      loadVideo(transcript.videoId, cues.length > 0 ? cues : null);
+    };
+    window.addEventListener('ytsubs-transcript', receiveTranscript);
+    receiveTranscript();
+    return () => window.removeEventListener('ytsubs-transcript', receiveTranscript);
+  }, [loadVideo]);
+
+  const handleSeek = useCallback((time) => setSeek({ time }), []);
 
   const handleCopy = async (withTimestamps) => {
     const text = formatSubtitlesForCopy(subtitles, withTimestamps);
@@ -117,34 +103,12 @@ function App() {
   const handleDownload = (format) => {
     downloadSubtitles({
       subtitles,
-      rawSubtitles,
       title: metadata?.title,
       channel: metadata?.channel,
       format,
     });
   };
 
-
-
-  const handleSummarize = async (forceRegenerate = false) => {
-    if (summary && !forceRegenerate) return;
-    setSummaryLoading(true);
-    try {
-      const text = getFullText(subtitles);
-      const result = await summarizeText(text, summaryMode);
-      setSummary(result.summary);
-    } catch (error) {
-      console.error(error);
-      setDialog({ message: 'Failed to generate summary', tone: 'error' });
-    } finally {
-      setSummaryLoading(false);
-    }
-  };
-
-  const handleSummaryModeChange = (newMode) => {
-    setSummaryMode(newMode);
-    // Keep the existing summary visible so the regenerate button stays visible
-  };
 
   const handleChat = async (e) => {
     e.preventDefault();
@@ -162,10 +126,6 @@ function App() {
     }
   };
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
-
   return (
     <div className={styles.container}>
       <Header theme={theme} onToggleTheme={toggleTheme} />
@@ -181,16 +141,19 @@ function App() {
 
       {metadata && (
         <div className={styles.grid}>
-          <VideoCard metadata={metadata} />
-          
-          <ContentPanel
+          <VideoCard metadata={metadata} seek={seek} onSeek={handleSeek} onTime={setCurrentTime} />
+
+          {subtitleError && subtitles.length === 0 && (
+            <TranscriptImport videoId={metadata.id} reason={subtitleError} onImport={setSubtitles} />
+          )}
+
+          {subtitles.length > 0 && <ContentPanel
             activeTab={activeTab}
             setActiveTab={setActiveTab}
             subtitles={subtitles}
-            summary={summary}
-            summaryLoading={summaryLoading}
-            summaryMode={summaryMode}
-            onSummaryModeChange={handleSummaryModeChange}
+            videoDuration={metadata.duration}
+            currentTime={currentTime}
+            onSeek={handleSeek}
             chatQuery={chatQuery}
             setChatQuery={setChatQuery}
             chatResponse={chatResponse}
@@ -198,11 +161,10 @@ function App() {
             chatMode={chatMode}
             onChatModeChange={setChatMode}
             presets={presets}
-            onSummarize={handleSummarize}
             onChat={handleChat}
             onCopy={handleCopy}
             onDownload={handleDownload}
-          />
+          />}
         </div>
       )}
 

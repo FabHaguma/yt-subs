@@ -67,8 +67,8 @@ const extractVideoId = (input) => {
         return videoId;
       }
       
-      // Handle youtube.com/embed/VIDEO_ID or youtube.com/v/VIDEO_ID
-      const pathMatch = url.pathname.match(/^\/(embed|v)\/([a-zA-Z0-9_-]{11})/);
+      // Handle youtube.com/embed/VIDEO_ID, /v/VIDEO_ID, /shorts/VIDEO_ID and /live/VIDEO_ID
+      const pathMatch = url.pathname.match(/^\/(embed|v|shorts|live)\/([a-zA-Z0-9_-]{11})/);
       if (pathMatch) {
         return pathMatch[2];
       }

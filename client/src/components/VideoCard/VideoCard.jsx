@@ -1,4 +1,5 @@
 import { Eye, Clock, Calendar } from 'lucide-react';
+import Player from './Player';
 import styles from './VideoCard.module.css';
 
 // Format duration from seconds to MM:SS or HH:MM:SS
@@ -27,10 +28,18 @@ const formatDate = (dateStr) => {
   });
 };
 
-function VideoCard({ metadata }) {
+function VideoCard({ metadata, seek, onSeek, onTime }) {
   return (
     <div className={styles.card}>
-      <img src={metadata.thumbnail} alt={metadata.title} className={styles.thumbnail} />
+      <Player
+        key={metadata.id}
+        videoId={metadata.id}
+        title={metadata.title}
+        thumbnail={metadata.thumbnail}
+        seek={seek}
+        onSeek={onSeek}
+        onTime={onTime}
+      />
       <h2 className={styles.videoTitle}>{metadata.title}</h2>
       <div className={styles.metaInfo}>
         {metadata.viewCount && (

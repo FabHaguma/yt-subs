@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "YT Subs",
+  "version": "1.0.0",
+  "description": "Open a video's transcript in YT Subs to search it, explore it and download it.",
+  "homepage_url": "https://www.ytsubs.haguma.com/extension",
+  "minimum_chrome_version": "111",
+  "icons": { "16": "icon-16.png", "48": "icon-48.png", "128": "icon-128.png" },
+  "action": { "default_title": "Open transcript in YT Subs", "default_popup": "popup.html" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["https://www.ytsubs.haguma.com/*"]
+}

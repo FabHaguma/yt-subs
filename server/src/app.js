@@ -5,7 +5,7 @@ const fs = require('fs');
 
 console.log('Loading config...');
 const config = require('./config');
-console.log('Config loaded:', config);
+console.log('Config loaded');
 
 console.log('Loading routes...');
 const routes = require('./routes');

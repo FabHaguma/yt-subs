@@ -20,53 +20,6 @@ router.get('/presets', (req, res) => {
 });
 
 /**
- * POST /api/summarize
- * Generate a summary of video transcript
- * Body: { text, mode?, options? }
- * mode can be: tldr, standard, bulletPoints, eli5, structured
- */
-router.post('/summarize', async (req, res) => {
-  const { text, mode = 'standard', options = {} } = req.body;
-  
-  if (!text) {
-    return res.status(400).json({ error: 'Text is required' });
-  }
-
-  try {
-    // Check cache first
-    const cacheKey = cache.generateKey('summarize', text, mode);
-    const cachedSummary = cache.get(cacheKey);
-    
-    if (cachedSummary) {
-      console.log(`Cache hit for summarize:${mode}`);
-      return res.json({ summary: cachedSummary, mode, cached: true });
-    }
-
-    // Generate new summary
-    const summary = await ai.summarize(text, mode, options);
-    
-    // Store in cache
-    cache.set(cacheKey, summary);
-    
-    res.json({ summary, mode, cached: false });
-  } catch (error) {
-    console.error('Error summarizing:', error);
-    
-    if (error.status === 429) {
-      return res.status(429).json({ 
-        error: 'AI Service Quota Exceeded', 
-        message: 'The AI service is currently busy or you have exceeded your free quota. Please try again later.' 
-      });
-    }
-    
-    res.status(500).json({ 
-      error: 'AI Service Quota Exceeded', 
-      message: tempQuotaExceededMessage
-    });
-  }
-});
-
-/**
  * POST /api/search
  * Answer a question based on video transcript
  * Body: { text, query, mode?, options? }
